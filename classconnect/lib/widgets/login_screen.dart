@@ -100,7 +100,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       );
       final user = FirebaseAuth.instance.currentUser!;
       await _saveUserProfile(user, _loginRole);
-      _goToDashboard(_loginRole);
+      // fetch classDivision from Firestore for students
+      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final classDiv = (doc.data() as Map<String, dynamic>?)?['classDivision'] as String?;
+      _goToDashboard(_loginRole, classDivision: classDiv);
     } on FirebaseAuthException catch (e) {
       _showError(e.message ?? 'Login failed');
     } finally {

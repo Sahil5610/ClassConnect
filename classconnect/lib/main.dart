@@ -10,7 +10,7 @@ void main() async {
     options: const FirebaseOptions(
       apiKey: "AIzaSyBm8nKORnl7yVuCahqwGAATGee6uv5Ag7c",
       appId: "1:451909866194:android:a4aaead2b03c4be1aa130b",
-      messagingSenderId:  "451909866194",
+      messagingSenderId: "451909866194",
       projectId: "innovex-ce15e",
     ),
   );

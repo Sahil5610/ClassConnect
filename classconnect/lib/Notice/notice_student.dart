@@ -29,10 +29,7 @@ class NoticeHubScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Notices'),
         centerTitle: true,
-        backgroundColor: const Color(0xFF4A90E2),
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        titleTextStyle: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+        backgroundColor: const Color.fromARGB(255, 124, 92, 191),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
@@ -136,12 +133,12 @@ class NoticeHubScreen extends StatelessWidget {
                               ),
                               Row(
                                 children: [
-                                  const Icon(Icons.person_outline, size: 13, color: Color(0xFF4A90E2)),
+                                  const Icon(Icons.person_outline, size: 13, color: Color.fromARGB(255, 124, 92, 191)),
                                   const SizedBox(width: 4),
                                   Text(
                                     teacherName,
                                     style: const TextStyle(
-                                      color: Color(0xFF4A90E2),
+                                      color: Color.fromARGB(255, 124, 92, 191),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),

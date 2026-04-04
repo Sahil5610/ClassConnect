@@ -1,139 +1,134 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class IssueDashboardScreen extends StatelessWidget {
-  // 🌿 Same theme
-  static const Color _bg = Color(0xFF0C110E);
-  static const Color _card = Color(0xFF172019);
-  static const Color _accent = Color(0xFF4CAF7D);
-  static const Color _textPrimary = Color(0xFFE8F0E4);
-  static const Color _textSecondary = Color(0xFF6B8C72);
-  static const Color _border = Color(0xFF243328);
+const _purple = Color.fromARGB(255, 124, 92, 191);
+const _darkPurple = Color.fromARGB(255, 113, 68, 192);
 
+class IssueDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
-        backgroundColor: _bg,
-        title: const Text("All Issues", style: TextStyle(color: _textPrimary)),
-        iconTheme: const IconThemeData(color: _textPrimary),
-      ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection("issues")
-            .orderBy("createdAt", descending: true)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text(
-                "No issues yet",
-                style: TextStyle(color: _textSecondary),
+      backgroundColor: const Color(0xFFF4F8FB),
+      body: Column(
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
+            decoration: const BoxDecoration(
+              color: _purple,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
               ),
-            );
-          }
-
-          final issues = snapshot.data!.docs;
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: issues.length,
-            itemBuilder: (context, index) {
-              final data = issues[index].data() as Map<String, dynamic>;
-
-              return Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: _card,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _border),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                child: Column(
+                const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    /// Title + Priority
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data['title'] ?? "",
-                            style: const TextStyle(
-                              color: _textPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                        _priorityBadge(data['priority']),
-                      ],
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    /// Description
-                    Text(
-                      data['description'] ?? "",
-                      style: const TextStyle(
-                        color: _textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    /// Student name + Category + Status
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _chip(data['category'] ?? ''),
-                        _statusBadge(data['status']),
-                      ],
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.person_outline,
-                          size: 13,
-                          color: _textSecondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          data['studentName'] ?? 'Unknown Student',
-                          style: const TextStyle(
-                            color: _textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                        if ((data['studentEmail'] ?? '').isNotEmpty) ...[
-                          const Text(
-                            '  •  ',
-                            style: TextStyle(color: _textSecondary),
-                          ),
-                          Text(
-                            data['studentEmail'],
-                            style: const TextStyle(
-                              color: _textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                    Text("Support 🚩", style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    Text("All Issues", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                   ],
                 ),
-              );
-            },
-          );
-        },
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection("issues")
+                  .orderBy("createdAt", descending: true)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator(color: _purple));
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Center(
+                    child: Text("No issues yet", style: TextStyle(color: Colors.grey)),
+                  );
+                }
+
+                final issues = snapshot.data!.docs;
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: issues.length,
+                  itemBuilder: (context, index) {
+                    final data = issues[index].data() as Map<String, dynamic>;
+                    final priority = data['priority'] ?? 'Low';
+                    final status = data['status'] ?? 'pending';
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8, offset: const Offset(0, 4))],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  data['title'] ?? '',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+                                ),
+                              ),
+                              _priorityBadge(priority),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            data['description'] ?? '',
+                            style: const TextStyle(color: Colors.black54, fontSize: 13),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              _chip(data['category'] ?? ''),
+                              const Spacer(),
+                              _statusBadge(status),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              const Icon(Icons.person_outline, size: 14, color: Colors.grey),
+                              const SizedBox(width: 4),
+                              Text(
+                                data['studentName'] ?? 'Unknown',
+                                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                              ),
+                              if ((data['studentEmail'] ?? '').isNotEmpty) ...[
+                                const Text('  •  ', style: TextStyle(color: Colors.grey)),
+                                Expanded(
+                                  child: Text(
+                                    data['studentEmail'],
+                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -142,47 +137,41 @@ class IssueDashboardScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: _accent.withOpacity(0.15),
+        color: _purple.withOpacity(0.1),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(text, style: const TextStyle(color: _accent, fontSize: 12)),
+      child: Text(text, style: const TextStyle(color: _darkPurple, fontSize: 12, fontWeight: FontWeight.w600)),
     );
   }
 
-  Widget _priorityBadge(String? priority) {
+  Widget _priorityBadge(String priority) {
     Color color;
-
     switch (priority) {
-      case "High":
-        color = Colors.red;
-        break;
-      case "Medium":
-        color = Colors.orange;
-        break;
-      default:
-        color = Colors.green;
+      case "High": color = Colors.red; break;
+      case "Medium": color = Colors.orange; break;
+      default: color = Colors.green;
     }
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(priority ?? "", style: TextStyle(color: color, fontSize: 12)),
+      child: Text(priority, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold)),
     );
   }
 
-  Widget _statusBadge(String? status) {
+  Widget _statusBadge(String status) {
+    final color = status == 'resolved' ? Colors.green : Colors.orange;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.yellow.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        status ?? "pending",
-        style: const TextStyle(color: Colors.yellow, fontSize: 12),
+        status[0].toUpperCase() + status.substring(1),
+        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
       ),
     );
   }

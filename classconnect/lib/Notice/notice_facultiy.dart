@@ -74,7 +74,7 @@ class _AddNoticeScreenState extends State<AddNoticeScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF4A90E2), width: 1.5),
+        borderSide: const BorderSide(color: Color.fromARGB(255, 124, 92, 191), width: 1.5),
       ),
     );
   }
@@ -86,7 +86,7 @@ class _AddNoticeScreenState extends State<AddNoticeScreen> {
       appBar: AppBar(
         title: const Text("Add Notice"),
         centerTitle: true,
-        backgroundColor: const Color(0xFF4A90E2),
+        backgroundColor: const Color.fromARGB(255, 124, 92, 191),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -267,11 +267,11 @@ class _AddNoticeScreenState extends State<AddNoticeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4A90E2),
+                  color: const Color.fromARGB(255, 124, 92, 191),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4A90E2).withOpacity(0.4),
+                      color: const Color.fromARGB(255, 124, 92, 191).withOpacity(0.4),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),

@@ -1,6 +1,7 @@
 import 'package:classconnect/widgets/home_screen.dart';
 import 'package:classconnect/widgets/login_screen.dart';
 import 'package:classconnect/widgets/session_prefs.dart';
+import 'package:classconnect/widgets/slider.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -25,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       final session = await SessionPrefs.load();
       final destination = session != null
           ? Dashboard(role: session['role']!, classDivision: session['classDivision'])
-          : const LoginScreen();
+          : const SliderScreen();
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
