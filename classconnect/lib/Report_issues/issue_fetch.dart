@@ -120,6 +120,32 @@ class IssueDashboardScreen extends StatelessWidget {
                               ],
                             ],
                           ),
+                          if (status == 'pending') ...[
+                            const SizedBox(height: 12),
+                            GestureDetector(
+                              onTap: () => FirebaseFirestore.instance
+                                  .collection('issues')
+                                  .doc(issues[index].id)
+                                  .update({'status': 'resolved'}),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.green.withOpacity(0.4)),
+                                ),
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.check_circle_outline, color: Colors.green, size: 16),
+                                    SizedBox(width: 6),
+                                    Text("Mark as Resolved", style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 13)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     );
