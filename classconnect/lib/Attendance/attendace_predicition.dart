@@ -41,22 +41,53 @@ class _AttendanceAIScreenState extends State<AttendanceAIScreen> {
     });
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
+
+    // Fetch weeklyLectures from user profile
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+    final userData = userDoc.data() as Map<String, dynamic>? ?? {};
+    final weeklyLectures = (userData['weeklyLectures'] as num?)?.toInt() ?? 6;
+
+    // Get the earliest attendance record to calculate weeks elapsed
     final snapshot = await FirebaseFirestore.instance
         .collection('attendance')
         .where('studentUid', isEqualTo: uid)
         .get();
 
     present = snapshot.docs.length;
-    final absent = totalClasses - present;
-    percentage = (present / totalClasses) * 100;
 
-    final prompt =
-        """
+    // Calculate weeks elapsed from first attendance or default to current week count
+    int weeksElapsed = 1;
+    if (snapshot.docs.isNotEmpty) {
+      final timestamps = snapshot.docs
+          .map((d) => (d.data() as Map)['timestamp'] as Timestamp?)
+          .where((t) => t != null)
+          .map((t) => t!.toDate())
+          .toList();
+      if (timestamps.isNotEmpty) {
+        timestamps.sort();
+        final firstDate = timestamps.first;
+        final diff = DateTime.now().difference(firstDate).inDays;
+        weeksElapsed = (diff / 7).ceil().clamp(1, 52);
+      }
+    }
+
+    // Total classes = weekly lectures × weeks elapsed
+    totalClasses = (weeklyLectures * weeksElapsed).clamp(present, 9999);
+
+    final absent = totalClasses - present;
+    percentage = totalClasses > 0 ? (present / totalClasses) * 100 : 0;
+
+    final prompt = """
 A student has:
-Present: $present days
-Absent: $absent days
+Present: $present classes
+Absent: $absent classes
 Attendance: ${percentage.toStringAsFixed(2)}%
-Total Classes: $totalClasses
+Total Classes Conducted: $totalClasses
+Weekly Lectures: $weeklyLectures per week
+Weeks Elapsed: $weeksElapsed weeks
 
 Analyze and return ONLY a JSON object with this structure (no markdown, no extra text):
 {
@@ -280,23 +311,10 @@ Analyze and return ONLY a JSON object with this structure (no markdown, no extra
                               ),
                               const SizedBox(height: 8),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    "Min required: 75%",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  Text(
-                                    "$present / $totalClasses classes",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
+                                  const Text("Min required: 75%", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                  Text("$present / $totalClasses classes", style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                 ],
                               ),
                             ],

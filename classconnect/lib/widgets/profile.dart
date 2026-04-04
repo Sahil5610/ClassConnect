@@ -76,6 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final nameCtrl = TextEditingController(text: _data['name'] ?? '');
     final classCtrl = TextEditingController(text: _data['classDivision'] ?? '');
     final yearCtrl = TextEditingController(text: _data['year'] ?? '');
+    final weeklyCtrl = TextEditingController(text: _data['weeklyLectures']?.toString() ?? '');
     final subjectCtrl = TextEditingController(text: _data['subject'] ?? '');
     final designationCtrl = TextEditingController(text: _data['designation'] ?? '');
 
@@ -96,6 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (isStudent) ...[
                 _sheetField("Class & Division", classCtrl, Icons.class_),
                 _sheetField("Year (e.g. 3rd Year)", yearCtrl, Icons.school_outlined),
+                _sheetField("Weekly Lectures (e.g. 30)", weeklyCtrl, Icons.calendar_today, keyboardType: TextInputType.number),
               ] else ...[
                 _sheetField("Subject", subjectCtrl, Icons.menu_book_outlined),
                 _sheetField("Designation", designationCtrl, Icons.badge_outlined),
@@ -107,6 +109,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (isStudent) {
                     updates['classDivision'] = classCtrl.text.trim();
                     updates['year'] = yearCtrl.text.trim();
+                    final wl = int.tryParse(weeklyCtrl.text.trim());
+                    if (wl != null) updates['weeklyLectures'] = wl;
                   } else {
                     updates['subject'] = subjectCtrl.text.trim();
                     updates['designation'] = designationCtrl.text.trim();
@@ -134,11 +138,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _sheetField(String label, TextEditingController ctrl, IconData icon) {
+  Widget _sheetField(String label, TextEditingController ctrl, IconData icon, {TextInputType keyboardType = TextInputType.text}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
         controller: ctrl,
+        keyboardType: keyboardType,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon, color: _purple, size: 20),
@@ -212,19 +217,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(email, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 6),
                 // Role + class badge row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _headerBadge(role.toUpperCase(), Icons.badge_outlined),
-                    if (isStudent && classDivision.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      _headerBadge(classDivision.toUpperCase(), Icons.class_),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _headerBadge(role.toUpperCase(), Icons.badge_outlined),
+                      if (isStudent && classDivision.isNotEmpty)
+                        _headerBadge(classDivision.toUpperCase(), Icons.class_),
+                      if (isStudent && year.isNotEmpty)
+                        _headerBadge(year, Icons.school_outlined),
                     ],
-                    if (isStudent && year.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      _headerBadge(year, Icons.school_outlined),
-                    ],
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -234,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           // Info tiles
           Expanded(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
@@ -243,10 +249,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _tile(Icons.class_, 'Class & Division', classDivision),
                   if (isStudent && year.isNotEmpty)
                     _tile(Icons.school_outlined, 'Year', year),
+                  if (isStudent && (_data['weeklyLectures'] != null))
+                    _tile(Icons.calendar_today, 'Weekly Lectures', '${_data['weeklyLectures']} lectures/week'),
                   if (!isStudent && subject.isNotEmpty)
                     _tile(Icons.menu_book_outlined, 'Subject', subject),
                   if (!isStudent && designation.isNotEmpty)
                     _tile(Icons.badge_outlined, 'Designation', designation),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
@@ -336,12 +345,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           CircleAvatar(backgroundColor: _purple.withOpacity(0.15), child: Icon(icon, color: _darkPurple)),
           const SizedBox(width: 15),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey), overflow: TextOverflow.ellipsis),
+                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
         ],
       ),
