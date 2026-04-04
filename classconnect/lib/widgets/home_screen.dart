@@ -1,4 +1,13 @@
+import 'package:classconnect/chat/chat_screen.dart';
+import 'package:classconnect/widgets/login_screen.dart';
 import 'package:classconnect/notice.dart';
+import 'package:classconnect/Notice/notice_student.dart';
+import 'package:classconnect/Notice/notice_facultiy.dart';
+import 'package:classconnect/Report_issues/issue_reporting.dart';
+import 'package:classconnect/Report_issues/issue_fetch.dart';
+import 'package:classconnect/paper_analyzer/anaylze.dart';
+import 'package:classconnect/widgets/session_prefs.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 // import 'package:student_companion/screens/event_screen.dart';
 // import 'package:student_companion/screens/issue_screen.dart';
@@ -12,7 +21,8 @@ import 'package:flutter/material.dart';
 
 class Dashboard extends StatelessWidget {
   final String role;
-  const Dashboard({super.key, required this.role});
+  final String? classDivision;
+  const Dashboard({super.key, required this.role, this.classDivision});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +64,9 @@ class Dashboard extends StatelessWidget {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => NoticeScreen(),
+                            builder: (_) => isStudent
+                                ? NoticeHubScreen()
+                                : AddNoticeScreen(),
                           ),
                         ),
                       ),
@@ -78,7 +90,9 @@ class Dashboard extends StatelessWidget {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => NoticeScreen(),
+                            builder: (_) => isStudent
+                                ? IssueScreen()
+                                : IssueDashboardScreen(),
                           ),
                         ),
                       ),
@@ -96,7 +110,22 @@ class Dashboard extends StatelessWidget {
                         title: 'Community',
                         icon: Icons.groups,
                         colors: [Colors.cyan, Colors.blueAccent],
-                        onTap: () {},
+                        onTap:  () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(role: role),
+                          ),
+                        ),
+                      ),
+
+                      _dashboardCard(
+                        title: 'Paper Analyzer',
+                        icon: Icons.analytics,
+                        colors: [Color(0xFF1B5E20), Color(0xFF4CAF7D)],
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => AnalyzerScreen()),
+                        ),
                       ),
 
                       /// 🆕 CHAT
@@ -104,7 +133,10 @@ class Dashboard extends StatelessWidget {
                         title: 'Chat',
                         icon: Icons.chat_bubble,
                         colors: [Colors.deepPurple, Colors.indigo],
-                        onTap: () {},
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => ChatScreen(role: role)),
+                        ),
                       ),
                     ],
                   );
@@ -146,9 +178,36 @@ class Dashboard extends StatelessWidget {
                     fontSize: 22,
                     fontWeight: FontWeight.bold),
               ),
+              if (isStudent && classDivision != null && classDivision!.isNotEmpty)
+                Text(
+                  classDivision!.toUpperCase(),
+                  style: const TextStyle(color: Colors.white60, fontSize: 13),
+                ),
             ],
           ),
           Spacer(),
+
+          // Logout button
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.logout, color: Colors.white),
+              tooltip: 'Logout',
+              onPressed: () async {
+                await FirebaseAuth.instance.signOut();
+                await SessionPrefs.clear();
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(width: 8),
 
           /// 📷 QR SCANNER ONLY FOR STUDENTS
           if (isStudent)

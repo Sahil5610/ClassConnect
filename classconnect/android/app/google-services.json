@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "451909866194",
+    "project_id": "innovex-ce15e",
+    "storage_bucket": "innovex-ce15e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:451909866194:android:a4aaead2b03c4be1aa130b",
+        "android_client_info": {
+          "package_name": "com.example.classconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBm8nKORnl7yVuCahqwGAATGee6uv5Ag7c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

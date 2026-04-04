@@ -1,4 +1,6 @@
-import 'package:classconnect/home_screen.dart';
+import 'package:classconnect/widgets/home_screen.dart';
+import 'package:classconnect/widgets/login_screen.dart';
+import 'package:classconnect/widgets/session_prefs.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -19,12 +21,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _fadeAnim = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
 
-    Timer(const Duration(seconds: 3), () {
+    Timer(const Duration(seconds: 3), () async {
+      final session = await SessionPrefs.load();
+      final destination = session != null
+          ? Dashboard(role: session['role']!, classDivision: session['classDivision'])
+          : const LoginScreen();
       Navigator.pushReplacement(
         context,
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 800),
-          pageBuilder: (_, __, ___) => Dashboard(role: 'student'),
+          pageBuilder: (_, __, ___) => destination,
           transitionsBuilder: (_, animation, __, child) {
             return FadeTransition(
               opacity: animation,

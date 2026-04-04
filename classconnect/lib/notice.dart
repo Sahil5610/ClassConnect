@@ -6,19 +6,19 @@ class NoticeScreen extends StatelessWidget {
       "title": "Exam Schedule Released",
       "description": "Mid-sem exams will start from 20th April.",
       "priority": "High",
-      "date": "Apr 4"
+      "date": "Apr 4",
     },
     {
       "title": "Hackathon Registration",
       "description": "Register for Innovex before deadline.",
       "priority": "Medium",
-      "date": "Apr 3"
+      "date": "Apr 3",
     },
     {
       "title": "Holiday Notice",
       "description": "College closed on Friday.",
       "priority": "Low",
-      "date": "Apr 2"
+      "date": "Apr 2",
     },
   ];
 
@@ -66,7 +66,6 @@ class NoticeScreen extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 // Priority Indicator
                 Container(
                   width: 6,
@@ -84,7 +83,6 @@ class NoticeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       // Title + Date
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -100,10 +98,7 @@ class NoticeScreen extends StatelessWidget {
                           ),
                           Text(
                             notice["date"],
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                         ],
                       ),
@@ -113,9 +108,7 @@ class NoticeScreen extends StatelessWidget {
                       // Description
                       Text(
                         notice["description"],
-                        style: TextStyle(
-                          color: Colors.black54,
-                        ),
+                        style: TextStyle(color: Colors.black54),
                       ),
 
                       SizedBox(height: 12),
@@ -123,10 +116,13 @@ class NoticeScreen extends StatelessWidget {
                       // Priority Tag
                       Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: getPriorityColor(notice["priority"])
-                              .withOpacity(0.1),
+                          color: getPriorityColor(
+                            notice["priority"],
+                          ).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
