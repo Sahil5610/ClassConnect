@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:classconnect/config/app_env.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,7 +25,7 @@ class _AttendanceAIScreenState extends State<AttendanceAIScreen> {
 
   final model = GenerativeModel(
     model: 'gemini-2.5-flash',
-    apiKey: "AIzaSyDJd6juDQHzYLskTsaMiPKOC8MUsIgYzO8",
+    apiKey: requiredEnv('ATTENDANCE_GEMINI_API_KEY'),
   );
 
   @override

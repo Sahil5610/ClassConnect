@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:classconnect/config/app_env.dart';
 import 'package:classconnect/paper_analyzer/notes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
@@ -17,7 +18,7 @@ class AnalyzerScreen extends StatefulWidget {
 
 class _AnalyzerScreenState extends State<AnalyzerScreen> with TickerProviderStateMixin {
   bool isLoading = false;
-  final String apiKey = "AIzaSyBfd7SWcpYpXX2rM5FyPLxPbDSV_mf1uJQ";
+  final String apiKey = requiredEnv('GEMINI_API_KEY');
   List<File> selectedFiles = [];
   List<PlatformFile> selectedPlatformFiles = [];
   String result = "";

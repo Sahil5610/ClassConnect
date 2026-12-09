@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:classconnect/config/app_env.dart';
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -17,7 +18,7 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
-  final String _apiKey = "AIzaSyBfd7SWcpYpXX2rM5FyPLxPbDSV_mf1uJQ";
+  final String _apiKey = requiredEnv('GEMINI_API_KEY');
   Set<int> _selected = {};
   bool _isLoading = false;
   bool _isSaving = false;
